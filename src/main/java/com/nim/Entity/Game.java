@@ -3,6 +3,7 @@ package com.nim.Entity;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Stack;
 
 public class Game {
     private int game_id; //ID GAME
@@ -16,7 +17,8 @@ public class Game {
     private LocalDateTime timeEnd; // thgian game keest thúc
 
     private DongSoi[] dongSois;
-    private List<LuotChoi> luotChois = new ArrayList<>();
+    //private List<LuotChoi> luotChois = new ArrayList<>();
+    private Stack<LuotChoi> luotChoisStack = new Stack<>();
 
     public Game() {
         this.player1 = 1;
@@ -104,7 +106,14 @@ public class Game {
     }
 
     //thêm lượt chơi vào game
-    public void addLuotChoi(LuotChoi luotChoi) {
-        this.luotChois.add(luotChoi);
+//    public void addLuotChoi(LuotChoi luotChoi) {
+//        this.luotChois.add(luotChoi);
+//    }
+
+    public Stack<LuotChoi> getLuotChoisStack() {
+        return luotChoisStack;
+    }
+    public void themLuotChoi(LuotChoi lc) {
+        this.luotChoisStack.push(lc);
     }
 }

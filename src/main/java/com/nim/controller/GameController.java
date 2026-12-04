@@ -157,32 +157,37 @@ public class GameController {
         });
 
         //sự kiện lượt trước đó
-            gamePLayView.getPreviousButton().addActionListener(e -> {
-                try {
-                    if(game.isGamemode()) {
-                        //lấy lượt chơi trước đó
-                        LuotChoi previousLC = fileManager.loadPreviousLuotChoi(game.getGame_id());
-
-                        //cập nhật lại số lượng sỏi của đống
-                        gamePLayView.selectPanelByDongSoiId(previousLC.getIddongsoi());
-                        DongSoiPanel dsPanel = gamePLayView.getSelectedPanel();
-                        dsPanel.getDongSoi().setSlhientai(previousLC.getBefore());
-
-                        //cập nhật lại màn hình
-                        gamePLayView.refreshPiles();
-
-                        //cập nhật người thực hiện
-                        gameService.switchTurn(game);
+        gamePLayView.getPreviousButton().addActionListener(e -> {
+            try {
+                if (game.isGamemode()) {
+                    // Chế độ 2 người: lùi 1 lượt
+                    LuotChoi previousLC = gameService.undoMove(game);
+                    if (previousLC == null) {
+                        showNotification(Notification.Type.WARNING, "Không còn lượt để quay lại!", false);
+                        return;
                     }
-                    else showNotification(Notification.Type.INFO,"Quay lại lượt trước cũng không thay đổi được gì đâu!!",true);
-                } catch (IOException ex) {
-                    showNotification(Notification.Type.WARNING, "Không còn lượt để quay lại!", false);
-                } catch (IndexOutOfBoundsException ex) {
-                    showNotification(Notification.Type.WARNING, "Không còn lượt để quay lại!", false);
+                    restorePileUI(previousLC);
+                    gameService.switchTurn(game); // Bỏ dòng này nếu undoMove() đã tự gọi switchTurn()
+                } else {
+                    // Chế độ đấu AI: lùi 2 lượt (AI + Người)
+                    if (game.getLuotChoisStack().size() < 2) {
+                        showNotification(Notification.Type.WARNING, "Không còn lượt để quay lại!", false);
+                        return;
+                    }
+                    LuotChoi aiMove = gameService.undoMove(game);
+                    LuotChoi playerMove = gameService.undoMove(game);
+
+                    restorePileUI(aiMove);
+                    gamePLayView.refreshPiles();
+                    restorePileUI(playerMove);
                 }
-            });
 
-
+                gamePLayView.refreshPiles();
+                updateCurrentTurn();
+            } catch (java.util.EmptyStackException ex) {
+                showNotification(Notification.Type.WARNING, "Không còn lượt để quay lại!", false);
+            }
+        });
 
         // Sự kiện lưu game
         gamePLayView.getSaveButton().addActionListener(e -> {
@@ -287,6 +292,14 @@ public class GameController {
         catch (IOException ex) {
         }
     }
+    private void restorePileUI(LuotChoi lc) {
+        if (lc == null) return;
+        gamePLayView.selectPanelByDongSoiId(lc.getIddongsoi());
+        DongSoiPanel dsPanel = gamePLayView.getSelectedPanel();
+        if (dsPanel != null) {
+            dsPanel.getDongSoi().setSlhientai(lc.getBefore());
+        }
+    }
     //hàm in thông báo thắng thua
     private void printTheWinner(Game game) {
         if (game.isGamemode()) {
@@ -340,6 +353,8 @@ public class GameController {
 //    }
     //hàm lưu lượt chơi trên luồng khác
     public void saveLuotChoi(LuotChoi luotChoi, int idLuotChoi) {
+        gameService.generateNextLuotChoiId();
+        game.themLuotChoi(luotChoi);
         gamePLayView.getPlayButton().setEnabled(false); // khóa nút play
         Thread thread = new Thread(() -> {
             try {
@@ -349,10 +364,8 @@ public class GameController {
 
                 SwingUtilities.invokeLater(() -> {
                     //chỉ cập nhật sau khi lưu thành công
-                    gameService.generateNextLuotChoiId();
-                    isBusy = false;
-                    game.addLuotChoi(luotChoi);
 
+                    isBusy = false;
                     //mở khóa nút chơi
                     gamePLayView.getPlayButton().setEnabled(true);
                 });

@@ -9,11 +9,10 @@ import com.nim.Entity.LuotChoi;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.Stack;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class GameService {
-
-
     private int nextLuotChoiId = 1; // lưu id lượt chơi
 
     public int getNextLuotChoiId() {
@@ -25,12 +24,11 @@ public class GameService {
     }
 
     //thuật toán nim sum cho AI
-    public int nimSum(DongSoi[] dongSois) {
+    private int nimSum(DongSoi[] dongSois) {
         int nimsum = 0;
         for(DongSoi d: dongSois) {
             nimsum^=d.getSlhientai();
         }
-
         return  nimsum;
     }
     //hàm tìm đống sỏi phù hợp vơi nimsum
@@ -72,41 +70,39 @@ public class GameService {
                     luotChoiAI = new LuotChoi(game.getGame_id(),2,dongSois[i].getDs_id(),num,result);
                     //cập nhật lại số lượng đống sỏi
                     dongSois[i].setSlhientai(result);
-                    //chuyển lượt
-                    switchTurn(game);
-                    return luotChoiAI;
+                    break;
                 }
             }
         }
-        //ngược lại AI đang ở thế thua -> chọn đống sỏi nhiều nhất và bốc
-        int max = 0;
-        DongSoi maxi = null;
-        for(DongSoi d : dongSois) {
-            if(max < d.getSlhientai()) {
-                max = d.getSlhientai();
-                maxi = d;
+        else {
+            //ngược lại AI đang ở thế thua -> chọn đống sỏi nhiều nhất và bốc
+            int max = 0;
+            DongSoi maxi = null;
+            for (DongSoi d : dongSois) {
+                if (max < d.getSlhientai()) {
+                    max = d.getSlhientai();
+                    maxi = d;
+                }
             }
-        }
-        if(maxi == null) return null;
-        int slhientai = maxi.getSlhientai();
+            if (maxi == null) return null;
+            int slhientai = maxi.getSlhientai();
 
-        int randomTake = java.util.concurrent.ThreadLocalRandom.current().nextInt(1, slhientai + 1);
-        luotChoiAI = new LuotChoi(game.getGame_id(),2,maxi.getDs_id(),slhientai, slhientai-randomTake);
-        maxi.setSlhientai(slhientai-randomTake);
+            int randomTake = ThreadLocalRandom.current().nextInt(1, slhientai + 1);
+            luotChoiAI = new LuotChoi(game.getGame_id(), 2, maxi.getDs_id(), slhientai, slhientai - randomTake);
+            maxi.setSlhientai(slhientai - randomTake);
+        }
         //chuyển lượt
         switchTurn(game);
-
         return luotChoiAI;
-
     }
 
     //hàm sinh số lượng đống sỏi ngẫu nhiên
-    public static int generateDongSoi() {
+    private static int generateDongSoi() {
         return ThreadLocalRandom.current().nextInt(1,51); //sinh số lượng đống sỏi ngẫu nhiên từ 1 - 50
     }
 
     //hàm sinh số lượng sỏi ngẫu nhiên của mỗi đống
-    public static int generateNumOfSoi() {
+    private static int generateNumOfSoi() {
         return ThreadLocalRandom.current().nextInt(1,35); //sinh sl sỏi ngẫu nhiên từ 1 đến 34
     }
 
@@ -124,7 +120,7 @@ public class GameService {
     }
 
     //hàm lựa chọn người chơi đầu tiên
-    public int choosseFirstPlayer() {
+    private int choosseFirstPlayer() {
         int rand = ThreadLocalRandom.current().nextInt(1,3); //sinh ngẫu nhiên 1 hoặc 2
         if(rand % 2 != 0) return 1;
         else return 2;
@@ -146,6 +142,10 @@ public class GameService {
         //chuyển lượt
         switchTurn(game);
         return current;
+    }
+    //hàm đặt lại lượt chơi ID
+    private void restoreNextLuotChoiID() {
+        this.nextLuotChoiId = 1;
     }
 
     //hàm khởi tạo ván chơi
@@ -178,6 +178,7 @@ public class GameService {
             d[i].setDs_id(i+1);
             d[i].setGame_id(game.getGame_id());
         }
+        restoreNextLuotChoiID();
         fileManager.saveGame(game);
         return game;
     }
@@ -202,6 +203,7 @@ public class GameService {
             d[i].setDs_id(i+1);
             d[i].setGame_id(game.getGame_id());
         }
+        restoreNextLuotChoiID();
         fileManager.saveGame(game);
         return game;
     }
@@ -227,7 +229,38 @@ public class GameService {
             d[i].setDs_id(i+1);
             d[i].setGame_id(game.getGame_id());
         }
+        restoreNextLuotChoiID();
         fileManager.saveGame(game);
         return game;
+    }
+
+//    //giảm ID lượt chơi khi hoàn tác
+//    public void decreaseNextLuotChoiId() {
+//        if (this.nextLuotChoiId > 1) {
+//            this.nextLuotChoiId--;
+//        }
+//    }
+
+    //hoàn tác 1 lượt chơi gần nhất
+    public LuotChoi undoMove(Game game) {
+        Stack<LuotChoi> history = game.getLuotChoisStack();
+        if (history == null || history.isEmpty()) {
+            return null;
+        }
+
+        //lấy và xóa lượt cuối cùng khỏi Stack
+        LuotChoi lastMove = history.pop();
+
+        // 2. Khôi phục lại số lượng sỏi cho đống tương ứng (ds_id bắt đầu từ 1 nên index là id - 1)
+        DongSoi[] dongSois = game.getDongSois();
+        int index = lastMove.getIddongsoi() ;
+        if (index >= 1 && index < dongSois.length) {
+            dongSois[index].setSlhientai(lastMove.getBefore());
+        }
+        //Chuyển lại lượt cho người vừa chơi
+
+//        //lùi lại ID lượt chơi
+//        decreaseNextLuotChoiId();
+        return lastMove;
     }
 }
