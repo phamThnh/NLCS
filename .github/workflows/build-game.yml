@@ -34,7 +34,9 @@ jobs:
 
       # 4. Tạo custom-jre bằng jlink (Bắt buộc phải có bước này vì jpackage cần)
       - name: Create Custom JRE
+        shell: bash
         run: |
+          rm -rf custom-jre
           jlink --add-modules java.base,java.desktop,java.logging --output custom-jre --strip-debug --no-man-pages --no-header-files
 
       # 5. Đóng gói cho Windows
