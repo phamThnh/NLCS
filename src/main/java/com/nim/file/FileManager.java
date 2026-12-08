@@ -232,4 +232,9 @@ public class FileManager {
         catch (IOException e) {
         }
     }
+    //kiểm tra 1 game cos còn tồn tại trên máy tính
+    public  boolean isExistedGame(Game game) {
+        return Files.isRegularFile(getFilePath(game.getGame_id()));
+    }
+
 }

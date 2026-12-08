@@ -375,14 +375,22 @@ public class GameController {
             List<Game> games = fileManager.loadAllGames();
             SwingUtilities.invokeLater(() -> {
                 SavedGameView savedGameView = new SavedGameView(games,
-                        selectedGame -> {
-                            game = selectedGame;
-                            gamePLayView = new GamePLayView(game);
-                            gameView.addScreen(gamePLayView, "PLAY");
-                            updateCurrentTurn();
-                            gameView.showScreen("PLAY");
-                            play();
-                        },
+                        selectedGame -> ioExecutor.submit(() -> {
+                            boolean exists = fileManager.isExistedGame(selectedGame);
+                            SwingUtilities.invokeLater(() -> {
+                                if (!exists) {
+                                    showNotification(Notification.Type.WARNING, "Game không tồn tại!", false);
+                                    showALlGames(); // Tải lại danh sách cho đồng bộ
+                                    return;
+                                }
+                                game = selectedGame;
+                                gamePLayView = new GamePLayView(game);
+                                gameView.addScreen(gamePLayView, "PLAY");
+                                updateCurrentTurn();
+                                gameView.showScreen("PLAY");
+                                play();
+                            });
+                        }),
                         deleteGame -> ioExecutor.submit(() -> {
                             fileManager.deleteGame(deleteGame);
                             SwingUtilities.invokeLater(() -> {
