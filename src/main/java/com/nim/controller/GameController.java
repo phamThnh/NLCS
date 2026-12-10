@@ -56,7 +56,7 @@ public class GameController {
     private void startNewGame(boolean gamemode) {
         ioExecutor.submit(() -> {
             try {
-                Game newGame = gameService.createGame(gamemode);
+                Game newGame = gameService.createGame(gamemode,fileManager);
                 SwingUtilities.invokeLater(() -> {
                     game = newGame;
                     gamePLayView = new GamePLayView(game);
@@ -324,7 +324,7 @@ public class GameController {
     }
 
     private void showNotification(Notification.Type type, String message, boolean check) {
-        Notification notification = new Notification(gameView, type, message);
+        Notification notification = new Notification(gameView, type, message, check);
         notification.showNotification(check);
     }
 

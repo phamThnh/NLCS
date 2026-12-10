@@ -13,7 +13,7 @@ public class Notification extends JDialog {
     private float opacity = 0f;
 
 
-    public Notification(JFrame parent, Type type, String messageText) {
+    public Notification(JFrame parent, Type type, String messageText, boolean check) {
         super(parent, false);
 
         setUndecorated(true);
@@ -94,6 +94,18 @@ public class Notification extends JDialog {
         mainPanel.add(messageArea, BorderLayout.CENTER);
 
         //thiết kế Nút bấm
+        if(check) {
+            JButton btnClose = nutBam(themeColor);
+
+            JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+            bottomPanel.setOpaque(false);
+            bottomPanel.add(btnClose);
+            mainPanel.add(bottomPanel, BorderLayout.SOUTH);
+        }
+        add(mainPanel);
+    }
+    //thiết kế nút bấm nếu cần
+    private JButton nutBam(Color themeColor) {
         JButton btnClose = new JButton("Đóng") {
             @Override
             protected void paintComponent(Graphics g) {
@@ -113,20 +125,17 @@ public class Notification extends JDialog {
         btnClose.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnClose.setPreferredSize(new Dimension(85, 30));
         btnClose.addActionListener(e -> fadeOutAndClose());
-
-        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
-        bottomPanel.setOpaque(false);
-        bottomPanel.add(btnClose);
-        mainPanel.add(bottomPanel, BorderLayout.SOUTH);
-
-        add(mainPanel);
+        return btnClose;
     }
 
+    //nếu check = true có xuất hiện nút đóng, ngược lại không xuất hiện
     public void showNotification(boolean check) {
         opacity = 0f;
         setOpacity(0f);
+        //có xuất hiện nút đóng
         setVisible(true);
 
+        //không xuất hiện nút đóng
         Timer fadeInTimer = new Timer(10, null);
 
         fadeInTimer.addActionListener(e -> {
@@ -154,28 +163,6 @@ public class Notification extends JDialog {
         }
 
     }
-    public void showNotificationWithoutClose(boolean check) {
-        opacity = 0f;
-        setOpacity(0f);
-        setVisible(true);
-
-        Timer fadeInTimer = new Timer(10, null);
-
-        fadeInTimer.addActionListener(e -> {
-            opacity += 0.08f;
-
-            if (opacity >= 1.0f) {
-                opacity = 1.0f;
-                setOpacity(1.0f);
-                fadeInTimer.stop();
-            } else {
-                setOpacity(opacity);
-            }
-        });
-
-        fadeInTimer.start();
-    }
-
 
     private void fadeOutAndClose() {
         Timer timer = new Timer(10, null);

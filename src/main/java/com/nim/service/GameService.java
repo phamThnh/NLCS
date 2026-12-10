@@ -149,11 +149,11 @@ public class GameService {
     }
 
     //hàm khởi tạo ván chơi
-    public Game createGame(boolean gamemode) throws IOException {
+    public Game createGame(boolean gamemode, FileManager fileManager) throws IOException {
         Game game = new Game();
 
         //sinh ID
-        FileManager fileManager = new FileManager();
+        //FileManager fileManager = new FileManager();
         int game_id = fileManager.generateID();
         game.setGame_id(game_id);
 
