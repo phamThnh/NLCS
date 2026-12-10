@@ -13,6 +13,8 @@ import com.nim.view.ui.GameView;
 import com.nim.view.ui.SavedGameView;
 
 import javax.swing.*;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -51,6 +53,14 @@ public class GameController {
 
         // Thiết lập ván chơi
         gameView.getSettingButon().addActionListener(e -> settingGame());
+
+        //đóng ứng dụng
+        gameView.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                shutdown();
+            }
+        });
     }
 
     private void startNewGame(boolean gamemode) {

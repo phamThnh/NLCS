@@ -49,7 +49,7 @@ public class FileManager {
     }
 
     // tự sinh mã id bắt đầu từ 1
-    public int generateID() throws IOException {
+    public int generateID() {
         int id = 1;
         while (Files.exists(getFilePath(id))) id++;
         return id;

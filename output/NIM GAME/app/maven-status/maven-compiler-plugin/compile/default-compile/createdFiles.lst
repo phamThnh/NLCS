@@ -21,6 +21,7 @@ com\nim\view\component\CustomButton$1.class
 com\nim\view\component\gameplayview\DongSoiPanel.class
 com\nim\view\component\Notification$2.class
 com\nim\view\ui\GameSettingView.class
+com\nim\controller\GameController$1.class
 com\nim\controller\GameController.class
 com\nim\view\component\gameview\GifBackgroundPanel.class
 com\nim\file\FileManager.class
